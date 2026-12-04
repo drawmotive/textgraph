@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import test from 'node:test';
 import { promisify } from 'node:util';
+import { PNG } from 'pngjs';
 
 const exec = promisify(execFile);
 const root = path.resolve(import.meta.dirname, '..');
@@ -45,7 +46,10 @@ test('render CLI forwards dark and language for PNG and SVG and disposes resourc
     const f = runtimeFixture({ success: true, [format]: data, diagnostics: [] });
     const output = path.join(directory, `dark.${format}`);
     assert.equal(await runCli(['render', input, '--output', output, '--dark', '--language', 'ja'], f.options), 0);
-    assert.deepEqual(f.calls, [[format, 'A -> B', { dark: true, language: 'ja' }]]);
+    const [[actualFormat, actualSource, { resolveImage, ...options }]] = f.calls;
+    assert.deepEqual([actualFormat, actualSource, options], [format, 'A -> B', { dark: true, language: 'ja' }]);
+    await writeFile(path.join(directory, 'local.png'), new Uint8Array([1, 2, 3]));
+    assert.deepEqual(await resolveImage('./local.png'), new Uint8Array([1, 2, 3]));
     assert.deepEqual(await readFile(output), Buffer.from(data));
     assert.equal(f.disposed, 1);
   }
@@ -58,7 +62,9 @@ test('render CLI reads explicit standard input and leaves light options at SDK d
   const output = path.join(directory, 'stdin.SVG');
   const text = Buffer.from('A: 日本語');
   assert.equal(await runCli(['render', '-', '-o', output], { ...f.options, stdin: Readable.from([text.subarray(0, 4), text.subarray(4)]) }), 0);
-  assert.deepEqual(f.calls, [['svg', 'A: 日本語', {}]]);
+  const [[format, source, { resolveImage, ...options }]] = f.calls;
+  assert.deepEqual([format, source, options], ['svg', 'A: 日本語', {}]);
+  await assert.rejects(resolveImage('./local.png'), { message: /source directory/i });
   assert.equal(await readFile(output, 'utf8'), '<svg/>');
   assert.equal(f.disposed, 1);
 });
@@ -148,3 +154,57 @@ test('render CLI help and diagnostics use meaningful process exit codes', async 
   });
   await assert.rejects(stat(output), { code: 'ENOENT' });
 });
+
+
+test('render CLI includes local node pixels in PNG and SVG',
+  { skip: !process.env.DRAWMOTIVE_TEXTGRAPH_RUNTIME, timeout: 60000 }, async t => {
+    const { input, directory } = await fixture(t);
+    const imagePath = path.join(directory, 'images', 'green.png');
+    const color = [17, 177, 71, 255];
+    const picture = new PNG({ width: 4, height: 2 });
+    picture.data.fill(Buffer.from(color));
+    await mkdir(path.dirname(imagePath));
+    await writeFile(imagePath, PNG.sync.write(picture));
+    await writeFile(input, 'A(./images/green.png): Local PNG\nB(fill success): Styled\nA -> B');
+
+    const png = path.join(directory, 'local.png');
+    const svg = path.join(directory, 'local.svg');
+    for (const output of [png, svg]) await exec(process.execPath, [executable, 'render', input, '-o', output], { cwd: tmpdir(), timeout: 30000 });
+    const rendered = PNG.sync.read(await readFile(png));
+    let left = rendered.width, right = 0, top = rendered.height, bottom = 0;
+    for (let y = 0; y < rendered.height; y++) {
+      for (let x = 0; x < rendered.width; x++) {
+        const offset = (y * rendered.width + x) * 4;
+        if (color.every((channel, index) => rendered.data[offset + index] === channel)) {
+          left = Math.min(left, x); right = Math.max(right, x);
+          top = Math.min(top, y); bottom = Math.max(bottom, y);
+        }
+      }
+    }
+    assert.ok(right - left > 200 && bottom - top > 100, 'The rendered PNG contains the node image');
+    assert.ok(Math.abs((right - left + 1) / (bottom - top + 1) - 2) < 0.1, 'The node image retains its aspect ratio');
+    const embedded = /<image\b[^>]*data:image\/png;base64,([^"]+)"/.exec(await readFile(svg, 'utf8'));
+    assert.ok(embedded, 'The SVG embeds the PNG without a filesystem reference');
+    assert.deepEqual([...PNG.sync.read(Buffer.from(embedded[1], 'base64')).data.subarray(0, 4)], color);
+  });
+
+test('render CLI reports located failures for missing or invalid local PNGs and stdin without a directory',
+  { skip: !process.env.DRAWMOTIVE_TEXTGRAPH_RUNTIME, timeout: 60000 }, async t => {
+    const { input, directory } = await fixture(t);
+    const source = '\nA(./image.png): Local PNG';
+    await writeFile(input, source);
+    const { runCli } = await import('../scripts/textgraph.mjs');
+    const output = path.join(directory, 'local.png');
+    const messages = [];
+    const options = { stderr: { write: message => messages.push(message) } };
+    assert.equal(await runCli(['render', input, '-o', output], options), 1);
+    assert.ok(messages[0].startsWith(input + ':2:'), messages[0]);
+    assert.match(messages.pop(), /PNG file.*not found/i);
+    await writeFile(path.join(directory, 'image.png'), 'not a PNG');
+    assert.equal(await runCli(['render', input, '-o', output], options), 1);
+    assert.ok(messages[0].startsWith(input + ':2:'), messages[0]);
+    assert.match(messages.pop(), /PNG/i);
+    assert.equal(await runCli(['render', '-', '-o', output], { ...options, stdin: Readable.from([source]) }), 1);
+    assert.match(messages.pop(), /^<stdin>:2:\d+:.*source directory/i);
+    await assert.rejects(stat(output), { code: 'ENOENT' });
+  });

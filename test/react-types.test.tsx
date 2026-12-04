@@ -15,3 +15,6 @@ void [invalid, image, signal];
 // @ts-expect-error Dark rendering requires a boolean.
 const dark: TextGraphProps = { source: 'A', renderOptions: { dark: 'true' } };
 void dark;
+// @ts-expect-error Local image resolution is available through the runtime API.
+const images: TextGraphProps = { source: 'A', renderOptions: { resolveImage: async () => new Uint8Array() } };
+void images;

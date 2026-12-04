@@ -1,4 +1,5 @@
 export * from '../index.js';
+export { createLocalPngResolver } from '../runtime/local-png.js';
 import { initializeTextGraph as initialize } from '../index.js';
 import { loadNodeRuntime } from '../runtime/node.js';
 import manifest from '../../generated/wasm-manifest.js';

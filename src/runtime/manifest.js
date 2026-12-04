@@ -7,6 +7,7 @@ export const validationCapability = 'textgraph-validate-v1';
 export const renderingCapability = 'textgraph-render-v1';
 export const svgRenderingCapability = 'textgraph-render-svg-v1';
 export const darkRenderingCapability = 'textgraph-render-dark-v1';
+export const nodeImagesCapability = 'textgraph-node-images-v1';
 
 /** Image formats and native dark rendering require the same executor and resources. */
 export function supportsRendering(capabilities) {

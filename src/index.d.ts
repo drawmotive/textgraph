@@ -63,7 +63,7 @@ export interface TextGraphRuntime {
   readonly abiVersion: string;
   readonly capabilities?: readonly string[];
   validate?(source: string): string | Promise<string>;
-  execute?(requestJson: string, context?: { signal?: AbortSignal; onPreview?(response: TextGraphNativeResponse): void }): TextGraphNativeResponse | Promise<TextGraphNativeResponse>;
+  execute?(requestJson: string, context?: { signal?: AbortSignal; resolveImage?(path: string): Uint8Array | Promise<Uint8Array>; onPreview?(response: TextGraphNativeResponse): void }): TextGraphNativeResponse | Promise<TextGraphNativeResponse>;
 }
 
 /** One protocol 2 native call: the JSON envelope plus the image payload delivered beside it. */
@@ -146,6 +146,8 @@ export interface TextGraphRenderPngOptions {
   padding?: number;
   /** Positive integer upper bound on output width in pixels. */
   maxWidth?: number;
+  /** Supplies bytes for PNG node resources discovered by a compatible native runtime. */
+  resolveImage?(path: string): Uint8Array | Promise<Uint8Array>;
   /** Cancellation cannot preempt native work already running on this thread. */
   signal?: AbortSignal;
 }
@@ -166,6 +168,8 @@ export interface TextGraphRenderSvgOptions {
   language?: string;
   /** Non-negative padding in diagram units. Defaults to 10. */
   padding?: number;
+  /** Supplies bytes for PNG node resources discovered by a compatible native runtime. */
+  resolveImage?(path: string): Uint8Array | Promise<Uint8Array>;
   /** Cancellation cannot preempt native work already running on this thread. */
   signal?: AbortSignal;
 }

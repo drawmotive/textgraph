@@ -1,6 +1,6 @@
 import { createRuntimeAssetPlan } from './shared.js';
 import { DrawMotiveError } from './errors.js';
-import { validateManifest, validateBootConfig, validationCapability, renderingCapability, svgRenderingCapability, darkRenderingCapability, supportsRendering, isRuntimeAsset, protocolVersion } from './manifest.js';
+import { validateManifest, validateBootConfig, validationCapability, renderingCapability, svgRenderingCapability, darkRenderingCapability, nodeImagesCapability, supportsRendering, isRuntimeAsset, protocolVersion } from './manifest.js';
 import { throwIfAborted } from './lifecycle.js';
 import { readVerifiedAsset } from './integrity.js';
 import { createRenderingExecutor } from './render-resources.js';
@@ -8,6 +8,7 @@ import { decodeConfiguration } from './rendering.js';
 import { fontCapability } from './font-resources.js';
 import { createNativeHost, nativeHostModule } from './native-host.js';
 import { createInventoryRenderingExecutor, inventoryCapability } from './inventory-resources.js';
+import { createImageRenderingExecutor } from './image-resources.js';
 
 /** Starts one isolated .NET module graph; platform loaders own all data I/O. */
 export async function startTextGraphRuntime(options, manifest, readAsset) {
@@ -66,7 +67,7 @@ export async function startTextGraphRuntime(options, manifest, readAsset) {
     }).create();
     throwIfAborted(options.signal);
     // Register before any export runs: the bridge binds this module on its first font or image payload.
-    const host = createNativeHost(manifest.capabilities.includes(inventoryCapability));
+    const host = createNativeHost(manifest.capabilities.includes(inventoryCapability), manifest.capabilities.includes(nodeImagesCapability));
     runtime.setModuleImports(nativeHostModule, host.imports);
     const exports = await runtime.getAssemblyExports(manifest.bridge.assembly);
     bridge = manifest.bridge.type.split('.').reduce((value, key) => value?.[key], exports);
@@ -84,7 +85,7 @@ export async function startTextGraphRuntime(options, manifest, readAsset) {
     for (const capability of [renderingCapability, svgRenderingCapability, darkRenderingCapability]) {
       if (manifest.capabilities.includes(capability) && !info.capabilities.includes(capability)) throw new DrawMotiveError('UNSUPPORTED_CAPABILITY', 'Bridge does not implement rendering');
     }
-    for (const capability of [fontCapability, inventoryCapability]) {
+    for (const capability of [fontCapability, inventoryCapability, nodeImagesCapability]) {
       if (manifest.capabilities.includes(capability) && !info.capabilities.includes(capability)) throw new DrawMotiveError('UNSUPPORTED_CAPABILITY', 'Bridge does not implement ' + capability);
     }
     if (renders && typeof bridge[manifest.bridge.execute] !== 'function') throw new DrawMotiveError('ABI_MISMATCH', 'Rendering bridge export is missing');
@@ -97,18 +98,19 @@ export async function startTextGraphRuntime(options, manifest, readAsset) {
 }
 
 /** Owns managed bridge resources; the instance queue drains calls before invoking disposal. */
-export function createBridgeRuntime({ manifest, options, readAsset, bridge, info, host = createNativeHost() }) {
+export function createBridgeRuntime({ manifest, options, readAsset, bridge, info, host = createNativeHost(false, manifest.capabilities.includes(nodeImagesCapability)) }) {
   const renders = supportsRendering(manifest.capabilities);
-  const execute = (request, fonts) => host.run(() => bridge[manifest.bridge.execute](request), fonts);
+  const execute = (request, fonts, images) => host.run(() => bridge[manifest.bridge.execute](request), fonts, images);
   const inventory = options.fontAssets?.inventory;
+  // Advertise only the capabilities exposed by both the selected manifest and bridge.
+  const capabilities = info.capabilities.filter(capability => manifest.capabilities.includes(capability));
+  const render = !renders ? undefined : inventory
+    ? createInventoryRenderingExecutor({ options, readAsset, bridge, host, execute, supported: manifest.capabilities.includes(inventoryCapability) })
+    : createRenderingExecutor({ manifest, options, readAsset, execute });
   return {
-    // A bridge may support operations intentionally omitted by the selected
-    // manifest; advertise only the intersection that this loader exposes.
-    abiVersion: info.abiVersion, capabilities: info.capabilities.filter(capability => manifest.capabilities.includes(capability)),
+    abiVersion: info.abiVersion, capabilities,
     validate: source => bridge[manifest.bridge.validate](source),
-    ...(renders ? { execute: inventory
-      ? createInventoryRenderingExecutor({ options, readAsset, bridge, host, execute, supported: manifest.capabilities.includes(inventoryCapability) })
-      : createRenderingExecutor({ manifest, options, readAsset, execute }) } : {}),
+    ...(render ? { execute: capabilities.includes(nodeImagesCapability) ? createImageRenderingExecutor(execute, render) : render } : {}),
     async dispose() {
       if (!bridge) return;
       try {

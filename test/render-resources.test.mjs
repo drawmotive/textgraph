@@ -3,10 +3,12 @@ import test from 'node:test';
 import { createHash } from 'node:crypto';
 import manifest from '../generated/wasm-manifest.js';
 import { createRenderingExecutor } from '../src/runtime/render-resources.js';
+import { createImageRenderingExecutor } from '../src/runtime/image-resources.js';
 import { normalizeLanguagePacks } from '../src/runtime/language-packs.js';
 import { validateManifest, validateBootConfig } from '../src/runtime/manifest.js';
 import { config } from '../generated/wasm/dotnet.boot.js';
 import { loadNodeRuntime } from '../src/runtime/node.js';
+import { initializeTextGraph } from '../src/index.js';
 import { createBridgeRuntime } from '../src/runtime/dotnet.js';
 import { createNativeHost, encodeFontBatch, nativeHostModule } from '../src/runtime/native-host.js';
 
@@ -202,4 +204,113 @@ test('SVG capability requires shared resources and exposes the prepared executor
     assert.deepEqual(operations[1].export, { format: 'svg', padding: 10 });
   } finally { await runtime.dispose(); }
   assert.equal(operations.at(-1).operation, 'dispose');
+});
+
+
+test('render session resolves native-discovered paths once and transfers bytes in descriptor order', async () => {
+  const declared = renderManifest();
+  declared.capabilities.push('textgraph-node-images-v1');
+  const paths = ['./missing.png', './first.png', './second.png'];
+  const host = createNativeHost(false, true);
+  const calls = [];
+  const source = 'A(./missing.png): Image\nB(./first.png): Image\nC(./second.png): Image';
+  const runtime = createBridgeRuntime({ manifest: declared, options: {}, readAsset: async item => new Response(resources.get(item.asset.path)), host,
+    info: { abiVersion: '1.0.0', capabilities: declared.capabilities },
+    bridge: { Validate: () => 'validated', Execute: json => {
+      const command = JSON.parse(json);
+      calls.push(command);
+      if (command.operation === 'prepare-images') {
+        assert.deepEqual(command, { protocolVersion: 2, operation: 'prepare-images', source });
+        return JSON.stringify({ protocolVersion: 2, success: true, diagnostics: [], imagePaths: paths });
+      }
+      if (command.operation === 'render' && command.images) {
+        for (const [index, descriptor] of command.images.entries()) {
+          if (descriptor.error) continue;
+          const bytes = new Uint8Array(descriptor.byteLength);
+          host.imports.copyImageBytes(index, bytes);
+          assert.deepEqual([...bytes], index === 1 ? [1] : [2, 3]);
+        }
+      }
+      if (command.operation === 'render') {
+        host.imports.acceptSvg('<svg xmlns="http://www.w3.org/2000/svg"/>');
+        return JSON.stringify({ protocolVersion: 2, success: true, diagnostics: [], displayWidth: 1, displayHeight: 1 });
+      }
+      return configuredJson;
+    } },
+  });
+  const instance = await initializeTextGraph({ loadRuntime: async () => runtime });
+  const resolved = [];
+  try {
+    const result = await instance.renderSvg(source, { resolveImage: async path => {
+      resolved.push(path);
+      if (path === paths[0]) throw new Error('PNG file was not found');
+      return Uint8Array.from(path === paths[1] ? [1] : [2, 3]);
+    } });
+    assert.equal(result.success, true);
+    assert.deepEqual(resolved, paths);
+    assert.deepEqual(calls.at(-1).images, [
+      { path: paths[0], error: 'PNG file was not found' },
+      { path: paths[1], byteLength: 1 },
+      { path: paths[2], byteLength: 2 },
+    ]);
+    assert.throws(() => host.imports.copyImageBytes(1, new Uint8Array(1)), /native buffer/);
+    assert.equal((await instance.renderSvg('A -> B')).success, true);
+    assert.equal(calls.at(-1).images, undefined);
+    assert.equal(calls.filter(command => command.operation === 'prepare-images').length, 1);
+  } finally { await instance.dispose(); }
+});
+
+
+test('image discovery stops reading once the render reaches its encoded byte limit', async () => {
+  const paths = ['a.png', 'b.png', 'c.png', 'd.png', 'e.png'];
+  const image = new Uint8Array(4_000_000);
+  const resolved = [];
+  const execute = createImageRenderingExecutor(
+    () => ({ json: JSON.stringify({ protocolVersion: 2, success: true, diagnostics: [], imagePaths: paths }) }),
+    json => JSON.parse(json).images,
+  );
+  const descriptors = await execute(request, { resolveImage: path => { resolved.push(path); return image; } });
+  assert.deepEqual(resolved, paths.slice(0, 4));
+  assert.deepEqual(descriptors.slice(0, 4).map(image => image.byteLength), [4_000_000, 4_000_000, 4_000_000, 4_000_000]);
+  assert.equal(descriptors[4].path, 'e.png');
+  assert.match(descriptors[4].error, /total image size limit/i);
+});
+
+test('image discovery rejects later references after a near-limit render overflows', async () => {
+  const paths = ['a.png', 'b.png', 'c.png', 'd.png', 'e.png', 'f.png'];
+  const image = new Uint8Array(4_000_000);
+  const sizes = [4_000_000, 4_000_000, 4_000_000, 3_999_999, 2, 1];
+  const resolved = [];
+  const execute = createImageRenderingExecutor(
+    () => ({ json: JSON.stringify({ protocolVersion: 2, success: true, diagnostics: [], imagePaths: paths }) }),
+    json => JSON.parse(json).images,
+  );
+  const descriptors = await execute(request, { resolveImage: path => {
+    resolved.push(path);
+    return image.subarray(0, sizes[paths.indexOf(path)]);
+  } });
+  assert.deepEqual(resolved, paths.slice(0, 5));
+  assert.deepEqual(descriptors.slice(0, 4).map(image => image.byteLength), sizes.slice(0, 4));
+  assert.deepEqual(descriptors.slice(4).map(image => image.path), paths.slice(4));
+  assert.ok(descriptors.slice(4).every(image => /total image size limit/i.test(image.error)));
+});
+
+test('aborting image resolution releases native preparation without rendering or reading later paths', async () => {
+  const controller = new AbortController();
+  const operations = [];
+  const reads = [];
+  const execute = createImageRenderingExecutor(json => {
+    const { operation } = JSON.parse(json);
+    operations.push(operation);
+    return operation === 'prepare-images'
+      ? { json: JSON.stringify({ protocolVersion: 2, success: true, diagnostics: [], imagePaths: ['a.png', 'b.png'] }) }
+      : configured;
+  }, () => assert.fail('Aborted image preparation must not render'));
+  await assert.rejects(execute(request, { signal: controller.signal, resolveImage: async path => {
+    reads.push(path);
+    controller.abort();
+    return new Uint8Array([1]);
+  } }), { name: 'AbortError' });
+  assert.deepEqual(reads, ['a.png']);
+  assert.deepEqual(operations, ['prepare-images', 'cancel-prepare']);
 });

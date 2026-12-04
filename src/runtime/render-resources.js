@@ -9,7 +9,7 @@ import { protocolVersion } from './manifest.js';
 import { DrawMotiveError } from './errors.js';
 
 /** Preparation lives inside the instance operation queue; validation never triggers font I/O.
- * `execute(requestJson, fonts?)` runs one native call and returns `{ json, png?, svg? }`. */
+ * `execute(requestJson, fonts?, images?)` runs one native call and returns `{ json, png?, svg? }`. */
 export function createRenderingExecutor({ manifest, options, readAsset, execute }) {
   let configured = false;
   const lazy = manifest.capabilities?.includes(fontCapability);
@@ -53,6 +53,6 @@ export function createRenderingExecutor({ manifest, options, readAsset, execute 
       configured = true;
       throwIfAborted(context.signal);
     }
-    return prepareFonts ? prepareFonts(request, context) : execute(request);
+    return prepareFonts ? prepareFonts(request, context) : execute(request, undefined, context.imageBytes);
   };
 }

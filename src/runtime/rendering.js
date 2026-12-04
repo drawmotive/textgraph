@@ -8,34 +8,35 @@ const invalid = message => { throw new DrawMotiveError('INVALID_ARGUMENT', messa
 /** Both formats share native theme selection, logical padding, language and cancellation. */
 function normalizeCommonOptions(source, options) {
   if (typeof source !== 'string' || !options || typeof options !== 'object' || Array.isArray(options)) invalid('Rendering requires a source string and options object');
-  const { padding = 10, dark, signal, language, onPreview } = options;
+  const { padding = 10, dark, signal, language, onPreview, resolveImage } = options;
   if (dark !== undefined && typeof dark !== 'boolean') invalid('dark must be a boolean');
   if (onPreview !== undefined && typeof onPreview !== 'function') invalid('onPreview must be a function');
+  if (resolveImage !== undefined && typeof resolveImage !== 'function') invalid('resolveImage must be a function');
   if (language !== undefined && (typeof language !== 'string' || !/^[a-z]{2,8}(?:-[A-Za-z0-9]+)*$/.test(language))) invalid('language must be a language tag');
   // The native geometry contract uses float32; reject values lost at that boundary.
   if (!Number.isFinite(padding) || !Number.isFinite(Math.fround(padding)) || padding < 0) invalid('padding must be non-negative and representable as a finite float32');
   validateSignal(signal);
-  return { exportOptions: { padding, ...(dark === undefined ? {} : { dark }) }, signal, onPreview,
+  return { exportOptions: { padding, ...(dark === undefined ? {} : { dark }) }, signal, onPreview, resolveImage,
     request: { protocolVersion, operation: 'render', source, ...(language === undefined ? {} : { language }) } };
 }
 
 /** Normalize export settings before queuing; native receives only the render contract. */
 export function normalizeRenderOptions(source, options) {
-  const { exportOptions, signal, onPreview, request } = normalizeCommonOptions(source, options);
+  const { exportOptions, signal, onPreview, resolveImage, request } = normalizeCommonOptions(source, options);
   const { scale = 1, maxWidth } = options;
   // PNG bytes leave WASM memory once; a text encoding would only add copies the caller can make itself.
   if (Object.hasOwn(options, 'encoding')) invalid('encoding is not supported; png is always a Uint8Array');
   // The native geometry contract uses float32; reject values lost at that boundary.
   if (!Number.isFinite(scale) || !Number.isFinite(Math.fround(scale)) || Math.fround(scale) <= 0) invalid('scale must be positive and representable as a finite float32');
   if (maxWidth !== undefined && (!Number.isSafeInteger(maxWidth) || maxWidth <= 0)) invalid('maxWidth must be a positive integer');
-  return { signal, onPreview, request: { ...request, export: { format: 'png', scale, ...exportOptions, ...(maxWidth === undefined ? {} : { maxWidth }) } } };
+  return { signal, onPreview, resolveImage, request: { ...request, export: { format: 'png', scale, ...exportOptions, ...(maxWidth === undefined ? {} : { maxWidth }) } } };
 }
 
 /** SVG accepts only logical export settings; PNG density has no vector meaning. */
 export function normalizeSvgOptions(source, options) {
-  const { exportOptions, signal, onPreview, request } = normalizeCommonOptions(source, options);
-  if (Reflect.ownKeys(options).some(key => !['padding', 'dark', 'language', 'signal', 'onPreview'].includes(key))) invalid('Unknown SVG rendering option');
-  return { signal, onPreview, request: { ...request, export: { format: 'svg', ...exportOptions } } };
+  const { exportOptions, signal, onPreview, resolveImage, request } = normalizeCommonOptions(source, options);
+  if (Reflect.ownKeys(options).some(key => !['padding', 'dark', 'language', 'signal', 'onPreview', 'resolveImage'].includes(key))) invalid('Unknown SVG rendering option');
+  return { signal, onPreview, resolveImage, request: { ...request, export: { format: 'svg', ...exportOptions } } };
 }
 
 /**
@@ -52,6 +53,18 @@ function openResponse(response, payload) {
   if (value.success === diagnostics.some(item => item.severity === 'error')) throw new Error('Inconsistent success');
   if (!value.success && response[payload] !== undefined) throw new Error('Failure contains image data');
   return { value, diagnostics };
+}
+
+/** Extracts references only from a successful native parse. */
+export function decodeImagePreparation(response) {
+  try {
+    const { value } = openResponse(response);
+    if (!value.success) return undefined;
+    if (!Array.isArray(value.imagePaths) || value.imagePaths.some(path => typeof path !== 'string' || !path)) throw new Error('Invalid image paths');
+    return value.imagePaths;
+  } catch (cause) {
+    throw new DrawMotiveError('INVALID_RESPONSE', 'Invalid native image preparation response', { cause });
+  }
 }
 
 /** Validate the native image boundary before publishing PNG data. */

@@ -70,7 +70,7 @@ function matches(font, run) {
 }
 
 /** Owns optional font I/O inside the instance queue; native owns text, shaping and final coverage.
- * `execute(requestJson, fonts?)` returns a native response `{ json, png?, svg? }`. */
+ * `execute(requestJson, fonts?, images?)` returns a native response `{ json, png?, svg? }`. */
 export function createFontPreparation({ options, readAsset, execute }) {
   const packs = options.languagePacks ?? [];
   const fallbackOrder = [...new Set(packs.flatMap(pack => pack.fallbackFamilies))];
@@ -113,7 +113,7 @@ export function createFontPreparation({ options, readAsset, execute }) {
         // Native can render with its installed fallback fonts. Publish that image
         // before optional I/O; final measurement still runs after installation.
         if (context.onPreview && !previewed) {
-          const preview = await execute(request);
+          const preview = await execute(request, undefined, context.imageBytes);
           throwIfAborted(context.signal);
           context.onPreview(preview);
           previewed = true;
@@ -147,7 +147,7 @@ export function createFontPreparation({ options, readAsset, execute }) {
         for (const font of fonts) installed.add(font.family);
       }
       throwIfAborted(context.signal);
-      const result = await execute(request);
+      const result = await execute(request, undefined, context.imageBytes);
       consumed = true;
       return result;
     } finally {

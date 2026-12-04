@@ -12,12 +12,13 @@ export function encodeFontBatch(entries) {
 
 /**
  * Serves the bridge's synchronous host imports for exactly one `Execute` call at a time.
- * Memory views alias WASM linear memory only during the import callback, so fonts are copied in
+ * Memory views alias WASM linear memory only during the import callback, so resources are copied in
  * with `set` and a PNG is copied out with `slice` before the call returns. The returned native
  * response pairs the JSON envelope with any payload delivered during that call.
  */
-export function createNativeHost(enableInventory = false) {
+export function createNativeHost(enableInventory = false, enableImages = false) {
   let fonts;
+  let images;
   let output;
   let readInventoryFont;
   const inventoryBytes = new Map();
@@ -32,6 +33,13 @@ export function createNativeHost(enableInventory = false) {
         if (!(bytes instanceof Uint8Array) || bytes.length !== view.length) throw new Error(`Font ${index} does not match its native buffer`);
         view.set(bytes);
       },
+      ...(enableImages ? {
+        copyImageBytes(index, view) {
+          const bytes = images?.[index];
+          if (!(bytes instanceof Uint8Array) || bytes.length !== view.length) throw new Error('Image ' + index + ' does not match its native buffer');
+          view.set(bytes);
+        },
+      } : {}),
       ...(enableInventory ? {
         async loadInventoryFont(path, sha256) {
           if (!readInventoryFont) throw new Error('No inventory request is active');
@@ -49,14 +57,15 @@ export function createNativeHost(enableInventory = false) {
       acceptPng(view) { accept('png', view.slice()); },
       acceptSvg(text) { accept('svg', text); },
     },
-    run(call, data) {
+    run(call, fontBytes, imageBytes) {
       if (output || readInventoryFont) throw new Error('Native host is already serving an export call');
-      fonts = data;
+      fonts = fontBytes;
+      images = imageBytes;
       output = {};
       try {
         const json = call();
         return Object.freeze({ json, ...output });
-      } finally { fonts = output = undefined; }
+      } finally { fonts = images = output = undefined; }
     },
     // Keep on-demand buffers available only while the matching async native call is active.
     async runInventory(call, readFont) {

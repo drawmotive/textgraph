@@ -10,7 +10,7 @@ import {
   type TextGraphRenderSvgResult,
 } from '../src/index.js';
 import { createTextGraphRuntimeLoader, platform as browserPlatform } from '@drawmotive/textgraph/browser';
-import { platform as nodePlatform } from '@drawmotive/textgraph/node';
+import { createLocalPngResolver, platform as nodePlatform } from '@drawmotive/textgraph/node';
 import { createTextGraphRuntimeLoader as createWorkerLoader, platform as workerPlatform } from '@drawmotive/textgraph/worker';
 // @ts-expect-error The Node entry deliberately excludes the browser/worker asset loader.
 import { createTextGraphRuntimeLoader as createNodeLoader } from '@drawmotive/textgraph/node';
@@ -97,7 +97,7 @@ void renderingApi;
 async function svgRenderingApi(options: TextGraphRenderSvgOptions) {
   const runtime = await initializeTextGraph();
   const result: TextGraphRenderSvgResult = await runtime.renderSvg('A: 日本語', { padding: 0, language: 'ja', dark: true, signal: new AbortController().signal });
-  await runtime.renderSvg('A', { dark: false });
+  await runtime.renderSvg('A', { dark: false, resolveImage: createLocalPngResolver('/example') });
   // @ts-expect-error Dark rendering requires a boolean.
   await runtime.renderSvg('A', { dark: 1 });
   await runtime.renderSvg('A -> B', options);

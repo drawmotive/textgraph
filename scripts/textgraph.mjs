@@ -3,12 +3,13 @@ import { readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { initializeTextGraph } from '../src/platform/node.js';
+import { createLocalPngResolver, initializeTextGraph } from '../src/platform/node.js';
 
 const usage = 'Usage: textgraph render <input> --output <file> [--dark] [--language <tag>]';
 const help = `${usage}
 
 Render a TextGraph source file as PNG or SVG, selected by the output extension.
+Local PNG paths resolve from the input file directory.
 Use - as input to read UTF-8 source from standard input.
 
   -o, --output <file>  Output .png or .svg file
@@ -36,7 +37,8 @@ export async function runCli(argv, { initialize = initializeTextGraph, stdin = p
     for await (const chunk of stdin) chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
     source = Buffer.concat(chunks).toString('utf8');
   } else source = await readFile(input, 'utf8');
-  const options = { ...(values.dark === undefined ? {} : { dark: values.dark }),
+  const options = { resolveImage: createLocalPngResolver(input === '-' ? undefined : path.dirname(path.resolve(input))),
+    ...(values.dark === undefined ? {} : { dark: values.dark }),
     ...(values.language === undefined ? {} : { language: values.language }) };
   const runtime = await initialize();
   try {
