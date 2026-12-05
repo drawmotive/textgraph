@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "packageName": "@drawmotive/textgraph",
-  "packageVersion": "0.3.5",
+  "packageVersion": "0.3.6",
   "abiVersion": "1.0.0",
   "protocolVersion": 2,
   "runtimeModule": "wasm/dotnet.js",
@@ -33,7 +33,7 @@
   },
   "targetFramework": "net11.0",
   "privateSource": {
-    "commit": "ebc80655817380c0eda6fb8275fa58476c7f20fb",
+    "commit": "572a56238ab98ad54c2ecc7c989404f74f90f26f",
     "project": "DrawMotive.TextGraph.Bridge"
   },
   "entryAssembly": "wasm/DrawMotive.TextGraph.Bridge.wasm",
@@ -47,7 +47,8 @@
     "textgraph-render-svg-v1",
     "textgraph-render-dark-v1",
     "textgraph-fonts-v1",
-    "textgraph-font-inventory-v1"
+    "textgraph-font-inventory-v1",
+    "textgraph-node-images-v1"
   ],
   "assets": [
     {
@@ -59,14 +60,14 @@
     {
       "path": "wasm/DrawMotive.TextGraph.Bridge.wasm",
       "mediaType": "application/wasm",
-      "bytes": 92953,
-      "sha256": "39aa837d8e668671eac3b33862ae9b89a99ed5bb3d8b19d0f33efad280212332"
+      "bytes": 103193,
+      "sha256": "638675b012613fd3ff5fe971533c156c56aebd89ef10f8227f814de482de2365"
     },
     {
       "path": "wasm/ExCSS.wasm",
       "mediaType": "application/wasm",
       "bytes": 287513,
-      "sha256": "9c757a46dca8b88c8b9055f037c791760506b8a64c1de6dd75415d7c5e4896cd"
+      "sha256": "412ad1cf710ae53f75db37ccaa38958dfe52ef19f1e3c7900521b46e798d7c8d"
     },
     {
       "path": "wasm/FuzzyBubbles-LICENSE.txt",
@@ -83,14 +84,14 @@
     {
       "path": "wasm/Graphics.Core.wasm",
       "mediaType": "application/wasm",
-      "bytes": 3956509,
-      "sha256": "cc06d32f484b2bb90211a677b02ca841ea9ee94b894dd4314e8751b7bcef1360"
+      "bytes": 4052765,
+      "sha256": "899f5f9597161a7b1b53015d054b28eebc87a94b07a1ce2ba347fc2770661e89"
     },
     {
       "path": "wasm/HarfBuzzSharp.wasm",
       "mediaType": "application/wasm",
       "bytes": 28441,
-      "sha256": "895167a2cf0879bf437defad909ae8bfe269d8ab9d42f7ce47556fa0ae96b931"
+      "sha256": "984fabc7d19278863b8f77dab44ce8dbcb9d014ae55dac501c70ce5e33e4b9b8"
     },
     {
       "path": "wasm/Markdig.wasm",
@@ -107,8 +108,8 @@
     {
       "path": "wasm/MemoryPack.Core.wasm",
       "mediaType": "application/wasm",
-      "bytes": 85273,
-      "sha256": "e6aba72f7d217a0e6f142a61d15080b589736f6eef93152cbacdd7059dfcc660"
+      "bytes": 86809,
+      "sha256": "7028ea47999699c4408e8610c2efbe99144b4baf52bf821bff1851c4991fc377"
     },
     {
       "path": "wasm/Microsoft.Extensions.DependencyInjection.Abstractions.wasm",
@@ -120,7 +121,7 @@
       "path": "wasm/Microsoft.Extensions.DependencyInjection.wasm",
       "mediaType": "application/wasm",
       "bytes": 47385,
-      "sha256": "db38df39ca75bdd30312ce3a7f55cf57f596c973b8aa13c3b895e78a3a49c409"
+      "sha256": "54f2433e1e72d8d43bcd3936123cc6e51de56730f13ccaa534aa6889afaf393a"
     },
     {
       "path": "wasm/Microsoft.Extensions.Logging.Abstractions.wasm",
@@ -173,20 +174,20 @@
     {
       "path": "wasm/RBush.wasm",
       "mediaType": "application/wasm",
-      "bytes": 14105,
-      "sha256": "49851fce4c40ed837d5a2df7f0aae07e784fd74b1f145a253d39c10932c112ea"
+      "bytes": 15641,
+      "sha256": "37a5912d72e389ec7060a43e5ed9a08953a582b8bb2d1ea0c946dca219f9c49a"
     },
     {
       "path": "wasm/SkiaSharp.HarfBuzz.wasm",
       "mediaType": "application/wasm",
-      "bytes": 6937,
-      "sha256": "e7597c1261800351b777ff6a4324e8337cabdb031490a6fc9aecf3a26ab0e5a0"
+      "bytes": 6425,
+      "sha256": "30c8e84698369359b269e9be73ed8d25f0d7cea899dcca6c26b9a2119a0a6ce8"
     },
     {
       "path": "wasm/SkiaSharp.wasm",
       "mediaType": "application/wasm",
-      "bytes": 106265,
-      "sha256": "9255ba775b3cee16f223bb51d91bea90cf2aad43f93c7986c2ff8eb88538c430"
+      "bytes": 111385,
+      "sha256": "6e23fe35d5f9895a27e6a8ecfa463580783ca774d18799226c57bc064f7e070e"
     },
     {
       "path": "wasm/System.Collections.Concurrent.wasm",
@@ -198,7 +199,7 @@
       "path": "wasm/System.Collections.Immutable.wasm",
       "mediaType": "application/wasm",
       "bytes": 86297,
-      "sha256": "5d82f37a1b30e69d5fab1aad4a8f73c60043a6948798a14f2c678e3bb1987561"
+      "sha256": "2f054970c7da7738a4e68bfddf45331e932a3a0a708eba14b5e996cede341342"
     },
     {
       "path": "wasm/System.Collections.NonGeneric.wasm",
@@ -252,7 +253,7 @@
       "path": "wasm/System.Linq.wasm",
       "mediaType": "application/wasm",
       "bytes": 102681,
-      "sha256": "f71871c006db464297cda99e5790dca486fa82080c872186e2928e1104e6c824"
+      "sha256": "dd35527f2b1498e7d72b4a6e3b5bfae51a89c778eaa9dbaeda95e99220e4e200"
     },
     {
       "path": "wasm/System.Memory.wasm",
@@ -263,8 +264,8 @@
     {
       "path": "wasm/System.Net.Http.wasm",
       "mediaType": "application/wasm",
-      "bytes": 139033,
-      "sha256": "f71414b204a2aee849ac00a98bfeba50583705729b6f217963e3a6bcc3e9af1c"
+      "bytes": 140057,
+      "sha256": "60aa63bbd9a42bfb7be45d9e873eec656d9d828aecc4b658858fb926cc9085af"
     },
     {
       "path": "wasm/System.Net.Primitives.wasm",
@@ -281,8 +282,8 @@
     {
       "path": "wasm/System.Private.CoreLib.wasm",
       "mediaType": "application/wasm",
-      "bytes": 2191133,
-      "sha256": "70aa434e2cb18187cb915aa28192b127e88433616b968453a9f3ecc23db03f7d"
+      "bytes": 2192157,
+      "sha256": "6cb504a209e8efe473fb55d2c989f0c8e46a8738c458e401da85ea0a53ea734d"
     },
     {
       "path": "wasm/System.Private.Uri.wasm",
@@ -299,8 +300,8 @@
     {
       "path": "wasm/System.Private.Xml.wasm",
       "mediaType": "application/wasm",
-      "bytes": 547097,
-      "sha256": "b130e3431a593f184b029fe7194d74fa10f9bc7505d2eaa5bc438494f5a7c587"
+      "bytes": 549657,
+      "sha256": "551546565791a245765c63ef38673e9a17c71909fa06cf9ff9e322620c45fac5"
     },
     {
       "path": "wasm/System.Runtime.InteropServices.JavaScript.wasm",
@@ -329,8 +330,8 @@
     {
       "path": "wasm/System.Text.Json.wasm",
       "mediaType": "application/wasm",
-      "bytes": 305433,
-      "sha256": "0ac3b4db1fa79ba48b22a1576ffe0eab80c5aba926054fd2527f735ea75a17dc"
+      "bytes": 313113,
+      "sha256": "2a400290262bf0167198df2c9215ca9fd8e877c2506d745d4a653062289821eb"
     },
     {
       "path": "wasm/System.Text.RegularExpressions.wasm",
@@ -353,14 +354,14 @@
     {
       "path": "wasm/ZstdSharp.wasm",
       "mediaType": "application/wasm",
-      "bytes": 292633,
-      "sha256": "211c3225ddcc84c53dabaa775d7acc7609d45adf07de43273f2a06a0efbfdf58"
+      "bytes": 239897,
+      "sha256": "628c1e98761a7631cc2ec130a2528f3c7bcf92d41e1db37c964299a434ed6bee"
     },
     {
       "path": "wasm/dotnet.boot.js",
       "mediaType": "text/javascript",
-      "bytes": 12888,
-      "sha256": "8bf7ee298c98020b6efc5b7e75997b7395683323e6448147a9ec6ea38d3cae81"
+      "bytes": 12889,
+      "sha256": "f4072910eb3b20490044dd799e73571ba039749837c5ee4a800dd1a7a1ba2492"
     },
     {
       "path": "wasm/dotnet.js",
@@ -377,8 +378,8 @@
     {
       "path": "wasm/dotnet.native.wasm",
       "mediaType": "application/wasm",
-      "bytes": 6897163,
-      "sha256": "ca745072fc3b51b28fad4a3ef7c424065afa800541ce6d548ffe6759527cae9a"
+      "bytes": 6919706,
+      "sha256": "e22a16bac1e8170291bca58cf194d08aa90ba112c4e38b22378c3999f72798e4"
     },
     {
       "path": "wasm/dotnet.runtime.js",
@@ -395,8 +396,8 @@
     {
       "path": "wasm/themes.css",
       "mediaType": "text/css",
-      "bytes": 10461,
-      "sha256": "f8a2a7bad1efd5305c9c5d134f64036d6a02a1bb252a3e609f49c776780987d3"
+      "bytes": 9036,
+      "sha256": "8f7b8682c94fda13c8703a6495d19f7742e9e265712984eca038043ffc1b4053"
     }
   ]
 }

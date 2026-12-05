@@ -1,7 +1,7 @@
 export const config = /*json-start*/{
   "mainAssemblyName": "DrawMotive.TextGraph.Bridge",
   "resources": {
-    "hash": "sha256-QdfB6kZ1aa3L0yZUqNz7R2oIWwoKaHiR1EVwDnO9QMw=",
+    "hash": "sha256-JIbnnjEGaHhKy9GyUp8zg7M41rxBhp/p0P9dNF9M1CQ=",
     "jsModuleNative": [
       {
         "name": "dotnet.native.js"
@@ -15,15 +15,15 @@ export const config = /*json-start*/{
     "wasmNative": [
       {
         "name": "dotnet.native.wasm",
-        "hash": "sha256-ynRQcvw7UbKPrUo+98QkBlr6gAVBzm1Uj/5nWVJ8rpo="
+        "hash": "sha256-4ioWusHoFwKRvKWM8ZTQiqkLoRLE44siN4w5mfcnmOQ="
       }
     ],
     "coreAssembly": [
       {
-        "payloadSize": 2190928,
+        "payloadSize": 2191952,
         "virtualPath": "System.Private.CoreLib.wasm",
         "name": "System.Private.CoreLib.wasm",
-        "hash": "sha256-cKpDTiyxgYfLkVqigZKxJ+iEM2FrloRTqfPswj2wP30="
+        "hash": "sha256-bLUEogno7+Rz+1XSyYnwyORqhzjEWOQB2oXqClPqc00="
       },
       {
         "payloadSize": 43600,
@@ -34,28 +34,28 @@ export const config = /*json-start*/{
     ],
     "assembly": [
       {
-        "payloadSize": 92752,
+        "payloadSize": 102992,
         "virtualPath": "DrawMotive.TextGraph.Bridge.wasm",
         "name": "DrawMotive.TextGraph.Bridge.wasm",
-        "hash": "sha256-OaqDfY5mhnHqw7M4Yq6biame1bs9ixnQ8z760oAhIzI="
+        "hash": "sha256-Y4Z1sBJhP9P/X+lxUzwVbFauvYnvEPgif4FN5ILeI2U="
       },
       {
         "payloadSize": 287312,
         "virtualPath": "ExCSS.wasm",
         "name": "ExCSS.wasm",
-        "hash": "sha256-nHV6RtyouIyLkFXwN8eRdgUGuKZMHebddUFdfF5Ils0="
+        "hash": "sha256-QSrRz3EK5T912zfMqjiVjf5S7xnx48eQBSG0bnmNfI0="
       },
       {
-        "payloadSize": 3956304,
+        "payloadSize": 4052560,
         "virtualPath": "Graphics.Core.wasm",
         "name": "Graphics.Core.wasm",
-        "hash": "sha256-zAbTL0hLK7kCEaZ3sCyoQeqe6UuJTdQxTodRt7zvE2A="
+        "hash": "sha256-iZ9flZcWGnsbUwFdBUso7ryHqUsHoc4ro0f8J3BmHok="
       },
       {
         "payloadSize": 28240,
         "virtualPath": "HarfBuzzSharp.wasm",
         "name": "HarfBuzzSharp.wasm",
-        "hash": "sha256-iVFnos8Ieb9Dfe+tkJrov+Jp2KudQvfOR1VvoK6WuTE="
+        "hash": "sha256-mE+rx9GSeIY7j3fatEzo28udAUrlXaxQHHDOXjPkubg="
       },
       {
         "payloadSize": 309840,
@@ -70,10 +70,10 @@ export const config = /*json-start*/{
         "hash": "sha256-FYUTC+++HKhncuI7SXNmB+6JqdpEnCXR65Qi7NcfV7U="
       },
       {
-        "payloadSize": 85072,
+        "payloadSize": 86608,
         "virtualPath": "MemoryPack.Core.wasm",
         "name": "MemoryPack.Core.wasm",
-        "hash": "sha256-5qunL30heg5vFCph0VCAtYlzb27vkxUsus3XBZ38xmA="
+        "hash": "sha256-cCjqR5mWmcRAjoYQwu++mRRLS69Sv4Ib/xhRxJkfw3c="
       },
       {
         "payloadSize": 16976,
@@ -85,7 +85,7 @@ export const config = /*json-start*/{
         "payloadSize": 47184,
         "virtualPath": "Microsoft.Extensions.DependencyInjection.wasm",
         "name": "Microsoft.Extensions.DependencyInjection.wasm",
-        "hash": "sha256-2zjfOcp1vdMDEs46f1XPV/WWyXO4qhPDuJXnijpJxAk="
+        "hash": "sha256-VPJDPh5y2NQ7zTk2EjzG5R3lZzDxPMqlNKpoia+vOTo="
       },
       {
         "payloadSize": 19024,
@@ -124,22 +124,22 @@ export const config = /*json-start*/{
         "hash": "sha256-oBso7re0mQNToQk/XfVBZHeVztR+FcoCkUA7i6/32/Q="
       },
       {
-        "payloadSize": 13904,
+        "payloadSize": 15440,
         "virtualPath": "RBush.wasm",
         "name": "RBush.wasm",
-        "hash": "sha256-SYUfzkxA7YN9Wi338KrgfnhP10sfFFolPTnBCTLBEuo="
+        "hash": "sha256-N6WRLXLjiexwYKQ+XtmgiVOlgri7LR6gyUbcohn5xJo="
       },
       {
-        "payloadSize": 6736,
+        "payloadSize": 6224,
         "virtualPath": "SkiaSharp.HarfBuzz.wasm",
         "name": "SkiaSharp.HarfBuzz.wasm",
-        "hash": "sha256-51l8EmGAA1G3d/9qQyToM3yr2wMUkKb8muzzomqw5aA="
+        "hash": "sha256-MMjoRpg2k1myaem+c+2NJfDXzqiZ3MpsJrmiEZoKbOg="
       },
       {
-        "payloadSize": 106064,
+        "payloadSize": 111184,
         "virtualPath": "SkiaSharp.wasm",
         "name": "SkiaSharp.wasm",
-        "hash": "sha256-klW6d1s87hbyI7tR2RvqkM8qrUP5PHmGwv+OuIU4xDA="
+        "hash": "sha256-biP+NdX5iVon5qjs+kY1gHg8p3TRh5kibFe8Bk9+Bw4="
       },
       {
         "payloadSize": 12368,
@@ -151,7 +151,7 @@ export const config = /*json-start*/{
         "payloadSize": 86096,
         "virtualPath": "System.Collections.Immutable.wasm",
         "name": "System.Collections.Immutable.wasm",
-        "hash": "sha256-XYLzehsw5p1fqxqtSo9zxgBDppSHmKFPLGeOO7GYdWE="
+        "hash": "sha256-LwVJcMfadzik5ov930UzHpMqOgpwjroUtemWzt40E0I="
       },
       {
         "payloadSize": 7760,
@@ -205,7 +205,7 @@ export const config = /*json-start*/{
         "payloadSize": 102480,
         "virtualPath": "System.Linq.wasm",
         "name": "System.Linq.wasm",
-        "hash": "sha256-9xhxwAbbRkKXzameV5DcpIb6gggMhyGG4pKOEQTmyCQ="
+        "hash": "sha256-3TVSfysUmOfXK0puO1v65RqJx3jqqduu2pXpkiDk4gA="
       },
       {
         "payloadSize": 16464,
@@ -214,10 +214,10 @@ export const config = /*json-start*/{
         "hash": "sha256-z3x1cPjUzxc9ykI2uXKZ2yY/bbu9rNeKZz4Mfd1bvBE="
       },
       {
-        "payloadSize": 138832,
+        "payloadSize": 139856,
         "virtualPath": "System.Net.Http.wasm",
         "name": "System.Net.Http.wasm",
-        "hash": "sha256-9xQUsgSiruhJrACpi/66UFg3BXKbbyF5Y+OmvMPprxw="
+        "hash": "sha256-YKpju9mkK/t75F2ehz7sZW2dgorsxLZYhY+5JsyQha8="
       },
       {
         "payloadSize": 7248,
@@ -244,10 +244,10 @@ export const config = /*json-start*/{
         "hash": "sha256-Pe7eEI0U7i7UGmVEhPLJyTomU8Da8JLAG4NQ0psz7Vs="
       },
       {
-        "payloadSize": 546896,
+        "payloadSize": 549456,
         "virtualPath": "System.Private.Xml.wasm",
         "name": "System.Private.Xml.wasm",
-        "hash": "sha256-sTDjQxpZPxhLAp/nGU10+hD5vHUF0uqlvEOElPWnxYc="
+        "hash": "sha256-VRVGVleRokV2XGPvOGc+mhfHGQn6Bs+f+eMiYgxF+sU="
       },
       {
         "payloadSize": 126032,
@@ -268,10 +268,10 @@ export const config = /*json-start*/{
         "hash": "sha256-8nBI1ddNriNZSPhgx8eNp32XYzNdwLt2lJr+pvvIL/8="
       },
       {
-        "payloadSize": 305232,
+        "payloadSize": 312912,
         "virtualPath": "System.Text.Json.wasm",
         "name": "System.Text.Json.wasm",
-        "hash": "sha256-CsO02x+nm6SLIqFXb/4Oq4DFq6kmBU/SUn9zXqdaF9w="
+        "hash": "sha256-KkACkCYr8BZxmN8skhXKn9jod8JQbXRdSmUwYiiYIes="
       },
       {
         "payloadSize": 260176,
@@ -292,10 +292,10 @@ export const config = /*json-start*/{
         "hash": "sha256-deV0DUTbY0DlBTfQncbI/Sg+Eb7dON2nXbyolKeyvTM="
       },
       {
-        "payloadSize": 292432,
+        "payloadSize": 239696,
         "virtualPath": "ZstdSharp.wasm",
         "name": "ZstdSharp.wasm",
-        "hash": "sha256-IRwyJd3MhMU9q6p3XXrMdgnUWt8H3kMnPyoGoO+/31g="
+        "hash": "sha256-YowemHYadjHMLsEwolKPPHvPktQeHbN8lkKZpDTta+4="
       }
     ]
   },
