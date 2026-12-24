@@ -44,11 +44,11 @@ if (ENVIRONMENT_IS_NODE) {
 
 // --pre-jses are emitted after the Module integration code, so that they can
 // refer to Module (if they choose; they can also define Module)
-// include: /opt/issue-123-tools/dotnet/packs/Microsoft.NETCore.App.Runtime.Mono.browser-wasm/11.0.0/runtimes/browser-wasm/native/src/es6/dotnet.es6.pre.js
+// include: /opt/issue-123-tools/dotnet/packs/Microsoft.NETCore.App.Runtime.Mono.browser-wasm/11.0.1/runtimes/browser-wasm/native/src/es6/dotnet.es6.pre.js
 if (_nativeModuleLoaded) throw new Error("Native module already loaded");
 _nativeModuleLoaded = true;
 createDotnetRuntime = Module = moduleArg(Module);
-// end include: /opt/issue-123-tools/dotnet/packs/Microsoft.NETCore.App.Runtime.Mono.browser-wasm/11.0.0/runtimes/browser-wasm/native/src/es6/dotnet.es6.pre.js
+// end include: /opt/issue-123-tools/dotnet/packs/Microsoft.NETCore.App.Runtime.Mono.browser-wasm/11.0.1/runtimes/browser-wasm/native/src/es6/dotnet.es6.pre.js
 
 
 var programArgs = [];
@@ -5423,7 +5423,7 @@ join2:(l, r) => PATH.normalize(l + '/' + r),
 
 
 
-DOTNET.setup({ wasmEnableSIMD: true,wasmEnableEH: true,enableAotProfiler: false, enableDevToolsProfiler: false, enableLogProfiler: false, enableEventPipe: false, runAOTCompilation: false, wasmEnableThreads: false, gitHash: "297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f", });;
+DOTNET.setup({ wasmEnableSIMD: true,wasmEnableEH: true,enableAotProfiler: false, enableDevToolsProfiler: false, enableLogProfiler: false, enableEventPipe: false, runAOTCompilation: false, wasmEnableThreads: false, gitHash: "d203efbcc95e6e682202de9bfe890a1bfd20a3f9", });;
 
   FS.createPreloadedFile = FS_createPreloadedFile;
   FS.preloadFile = FS_preloadFile;
