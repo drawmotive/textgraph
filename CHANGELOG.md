@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.7
+
+- TextGraph now reuses geometry and skips unrelated obstacles when routing connections.
+- In a native .NET Release JIT benchmark, 1,242 sequential layouts took 3.334 seconds, down from 97.313 seconds with the 0.3.6 engine (29.19× faster). Each figure is the best of three complete runs without reusing completed layouts. WebAssembly and end-to-end rendering times vary by diagram and host.
+- Some diagrams place nodes or route connections differently. Regenerate snapshots when upgrading if you compare rendered images pixel by pixel.
+
 ## 0.3.5
 
 - Include source locations in compiler and CLI diagnostics when available, and explain specific layout and export failures.
